@@ -5,6 +5,7 @@ import "fmt"
 type Service interface {
 	Healthz() string
 	FooBar() string
+	Greet(name string) string
 }
 
 type HealthService interface {
@@ -33,6 +34,14 @@ func (s *DefaultService) Healthz() string {
 
 func (s *DefaultService) FooBar() string {
 	return fmt.Sprintf("%s -> %s", s.healthService.Healthz(), s.fooBarService.FooBar())
+}
+
+func (s *DefaultService) Greet(name string) string {
+	if name == "" {
+		return "Hello, friend!"
+	}
+
+	return fmt.Sprintf("Hello, %s!", name)
 }
 
 type DefaultHealthService struct{}
