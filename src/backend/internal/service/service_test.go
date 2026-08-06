@@ -38,6 +38,15 @@ func TestDefaultServiceFooBar(t *testing.T) {
 	}
 }
 
+func TestDefaultServiceGreet(t *testing.T) {
+	t.Parallel()
+
+	appService := NewDefaultService(stubHealthService{}, stubFooBarService{})
+
+	require.Equal(t, "Hello, friend!", appService.Greet(""))
+	require.Equal(t, "Hello, Ann!", appService.Greet("Ann"))
+}
+
 func TestNewDefaultHealthService(t *testing.T) {
 	t.Parallel()
 
@@ -60,8 +69,10 @@ func TestMockServiceMethods(t *testing.T) {
 	mockService := &MockService{}
 	mockService.On("Healthz").Return("ok")
 	mockService.On("FooBar").Return("foo bar")
+	mockService.On("Greet", "Ann").Return("Hello, Ann!")
 
 	require.Equal(t, "ok", mockService.Healthz())
 	require.Equal(t, "foo bar", mockService.FooBar())
+	require.Equal(t, "Hello, Ann!", mockService.Greet("Ann"))
 	mockService.AssertExpectations(t)
 }
