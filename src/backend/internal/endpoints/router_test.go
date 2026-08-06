@@ -62,6 +62,25 @@ func TestHealthzRouterRegister(t *testing.T) {
 	appService.AssertExpectations(t)
 }
 
+func TestGreetRouterRegister(t *testing.T) {
+	t.Parallel()
+
+	appService := &service.MockService{}
+	appService.On("Greet", "Ann").Return("Hello, Ann!")
+
+	app := fiber.New()
+	NewGreetRouter(appService).Register(app)
+
+	response := performRequest(t, app, http.MethodGet, "/greet?name=Ann")
+	body, err := io.ReadAll(response.Body)
+	require.NoError(t, err)
+	require.NoError(t, response.Body.Close())
+
+	require.Equal(t, http.StatusOK, response.StatusCode)
+	require.JSONEq(t, `{"message":"Hello, Ann!"}`, string(body))
+	appService.AssertExpectations(t)
+}
+
 func TestFooBarRouterRegister(t *testing.T) {
 	t.Parallel()
 
